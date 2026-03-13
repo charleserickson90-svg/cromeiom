@@ -1,0 +1,38 @@
+#!/usr/bin/env python3
+"""
+run_chrome.py
+Launch Google Chrome using Selenium + webdriver-manager.
+
+Usage:
+    python run_chrome.py [URL] [--headless]
+
+Requires:
+    pip install selenium webdriver-manager
+"""
+from selenium import webdriver
+from selenium.webdriver.chrome.service import Service
+from webdriver_manager.chrome import ChromeDriverManager
+import sys
+
+def run_chrome(url="https://www.google.com", headless=False):
+        options = webdriver.ChromeOptions()
+        if headless:
+                options.add_argument("--headless=new")
+                options.add_argument("--disable-gpu")
+        options.add_argument("--no-sandbox")
+        options.add_argument("--disable-dev-shm-usage")
+
+        service = Service(ChromeDriverManager().install())
+        driver = webdriver.Chrome(service=service, options=options)
+        try:
+                driver.get(url)
+                print("Opened:", url)
+                print("Title:", driver.title)
+                input("Press Enter to quit...")
+        finally:
+                driver.quit()
+
+if __name__ == "__main__":
+        url = sys.argv[1] if len(sys.argv) > 1 and not sys.argv[1].startswith("--") else "https://www.google.com"
+        headless = "--headless" in sys.argv
+        run_chrome(url=url, headless=headless)
